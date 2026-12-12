@@ -421,6 +421,7 @@ export default class AuthCodeInput extends BaseComponent {
         this.#container = $.create('div', containerOptions);
         this.#inputs = [];
 
+        const form = $.getAttribute(this.node, 'form');
         const inputMode = $.getAttribute(this.node, 'inputmode') ||
             (this.options.regExp === '[0-9]' ? 'numeric' : 'text');
         let inputIndex = 0;
@@ -443,6 +444,10 @@ export default class AuthCodeInput extends BaseComponent {
                     'autocomplete': inputIndex ? 'off' : 'one-time-code',
                     'aria-label': this.options.getAriaLabel(++inputIndex),
                 };
+
+                if (form !== null) {
+                    attributes.form = form;
+                }
 
                 const formInput = $.create('div', {
                     class: this.constructor.classes.inputContainer,

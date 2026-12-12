@@ -292,6 +292,7 @@ var AuthCodeInput = class extends BaseComponent {
 		if (direction) containerOptions.attributes = { dir: direction };
 		this.#container = $.create("div", containerOptions);
 		this.#inputs = [];
+		const form = $.getAttribute(this.node, "form");
 		const inputMode = $.getAttribute(this.node, "inputmode") || (this.options.regExp === "[0-9]" ? "numeric" : "text");
 		let inputIndex = 0;
 		for (const [segmentIndex, length] of this.#segments.entries()) {
@@ -309,6 +310,7 @@ var AuthCodeInput = class extends BaseComponent {
 					"autocomplete": inputIndex ? "off" : "one-time-code",
 					"aria-label": this.options.getAriaLabel(++inputIndex)
 				};
+				if (form !== null) attributes.form = form;
 				const formInput = $.create("div", { class: this.constructor.classes.inputContainer });
 				const input = $.create("input", {
 					class: [`input-${this.options.style}`, this.constructor.classes.input],

@@ -13,6 +13,35 @@ test.describe('AuthCodeInput forms', () => {
         });
     });
 
+    test.describe('explicit form association', () => {
+        for (const placement of ['outside a form', 'inside another form']) {
+            test(`validates, submits and resets with the owner when ${placement}`, async ({ page }) => {
+                await page.evaluate((placement) => {
+                    const auth = $.findOne('#auth');
+                    $.append(document.body, '<form id="host"></form>');
+                    $.append(placement === 'outside a form' ? document.body : '#host', auth);
+                    $.setAttribute(auth, { form: 'form', required: true });
+                    UI.AuthCodeInput.init(auth, { autoSubmit: true }).setValue('98765');
+                }, placement);
+
+                const owner = page.locator('#form');
+                const host = page.locator('#host');
+                const inputs = page.locator('.d-flex input');
+                expect(await owner.evaluate((form) => form.checkValidity())).toBe(false);
+                expect(await host.evaluate((form) => form.checkValidity())).toBe(true);
+                await host.evaluate((form) => form.reset());
+                await expect(inputs.first()).toHaveValue('9');
+
+                await inputs.last().press('4');
+                expect(await page.evaluate(() => window.authCodeInputEvents.submits)).toBe(1);
+                expect(await owner.evaluate((form) => [...new FormData(form)])).toEqual([['code', '987654']]);
+                await owner.evaluate((form) => form.reset());
+                await expect(inputs.first()).toHaveValue('1');
+                await expect(inputs.last()).toHaveValue('6');
+            });
+        }
+    });
+
     test.describe('autoSubmit', () => {
         for (const source of ['option', 'data attribute']) {
             test(`submits only when user input is complete (${source})`, async ({ page }) => {

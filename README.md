@@ -298,6 +298,8 @@ AuthCodeInput.init(document.querySelector('#verification-code'), {
 
 `requestSubmit()` follows the form's normal validation and submit-event path. The associated form is taken from the original input's `form` property at initialization, including a form linked through the HTML `form` attribute. Nothing is submitted when the input has no associated form. Dispose and reinitialize the component if you change its form association.
 
+The character inputs inherit an explicit `form` attribute so the same form validates and resets them. Only the original input submits the combined code.
+
 The change event runs before automatic submission. Submission proceeds only if the instance remains active and its value still matches the completed code after change listeners have run. A listener that clears the code, leaves a different value, or disposes the component prevents that automatic submission.
 
 Programmatic `setValue()` and `clear()` never automatically submit the form, even when filtering or truncation produces a complete code.

@@ -323,6 +323,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			if (direction) containerOptions.attributes = { dir: direction };
 			this.#container = _fr0st_query.default.create("div", containerOptions);
 			this.#inputs = [];
+			const form = _fr0st_query.default.getAttribute(this.node, "form");
 			const inputMode = _fr0st_query.default.getAttribute(this.node, "inputmode") || (this.options.regExp === "[0-9]" ? "numeric" : "text");
 			let inputIndex = 0;
 			for (const [segmentIndex, length] of this.#segments.entries()) {
@@ -340,6 +341,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 						"autocomplete": inputIndex ? "off" : "one-time-code",
 						"aria-label": this.options.getAriaLabel(++inputIndex)
 					};
+					if (form !== null) attributes.form = form;
 					const formInput = _fr0st_query.default.create("div", { class: this.constructor.classes.inputContainer });
 					const input = _fr0st_query.default.create("input", {
 						class: [`input-${this.options.style}`, this.constructor.classes.input],
