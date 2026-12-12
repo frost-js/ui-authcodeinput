@@ -13,14 +13,17 @@ test.describe('AuthCodeInput forms', () => {
         });
     });
 
-    test.describe('explicit form association', () => {
-        for (const placement of ['outside a form', 'inside another form']) {
+    test.describe('form ownership', () => {
+        for (const placement of ['inside the owner', 'outside a form', 'inside another form']) {
             test(`validates, submits and resets with the owner when ${placement}`, async ({ page }) => {
                 await page.evaluate((placement) => {
                     const auth = $.findOne('#auth');
                     $.append(document.body, '<form id="host"></form>');
-                    $.append(placement === 'outside a form' ? document.body : '#host', auth);
-                    $.setAttribute(auth, { form: 'form', required: true });
+                    auth.required = true;
+                    if (placement !== 'inside the owner') {
+                        $.append(placement === 'outside a form' ? document.body : '#host', auth);
+                        auth.setAttribute('form', 'form');
+                    }
                     UI.AuthCodeInput.init(auth, { autoSubmit: true }).setValue('98765');
                 }, placement);
 
@@ -32,12 +35,17 @@ test.describe('AuthCodeInput forms', () => {
                 await host.evaluate((form) => form.reset());
                 await expect(inputs.first()).toHaveValue('9');
 
-                await inputs.last().press('4');
+                const last = page.getByLabel('Character 6');
+                await last.click();
+                await last.press('4');
+                expect(await owner.evaluate((form) => form.checkValidity())).toBe(true);
+                expect(await page.evaluate(() => $('#auth').authcodeinput('getValue'))).toBe('987654');
                 expect(await page.evaluate(() => window.authCodeInputEvents.submits)).toBe(1);
                 expect(await owner.evaluate((form) => [...new FormData(form)])).toEqual([['code', '987654']]);
                 await owner.evaluate((form) => form.reset());
                 await expect(inputs.first()).toHaveValue('1');
-                await expect(inputs.last()).toHaveValue('6');
+                await expect(last).toHaveValue('6');
+                expect(await page.evaluate(() => $('#auth').authcodeinput('getValue'))).toBe('123456');
             });
         }
     });
@@ -129,7 +137,7 @@ test.describe('AuthCodeInput forms', () => {
     test.describe('reset', () => {
         test.beforeEach(async ({ page }) => {
             await page.clock.install({ time: 0 });
-            await page.clock.pauseAt(1000);
+            await page.clock.pauseAt(60000);
             await page.evaluate(() => {
                 UI.AuthCodeInput.init($.findOne('#auth'), { autoSubmit: true });
             });
