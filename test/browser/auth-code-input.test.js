@@ -420,14 +420,18 @@ test.describe('AuthCodeInput', () => {
                 { name: 'backspace on a filled input', initial: '123', action: (inputs) => inputs.last().press('Backspace'), expected: '12' },
                 { name: 'backspace on an empty input', initial: '12', action: (inputs) => inputs.last().press('Backspace'), expected: '1' },
                 {
-                    name: 'autofill', initial: '', expected: '123',
+                    name: 'autofill',
+                    initial: '',
+                    expected: '123',
                     action: (inputs) => inputs.first().evaluate((input) => {
                         $.setValue(input, '123');
                         input.dispatchEvent(new Event('input', { bubbles: true }));
                     }),
                 },
                 {
-                    name: 'paste', initial: '', expected: '123',
+                    name: 'paste',
+                    initial: '',
+                    expected: '123',
                     action: (inputs) => inputs.first().evaluate((input) => {
                         const event = new ClipboardEvent('paste', {
                             bubbles: true,
