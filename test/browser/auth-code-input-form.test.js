@@ -14,6 +14,28 @@ test.describe('AuthCodeInput forms', () => {
     });
 
     test.describe('form ownership', () => {
+        test('follows the current form for submission, validation and reset', async ({ page }) => {
+            await page.evaluate(() => {
+                $.append(document.body, '<form id="other"><input name="requestSubmit"></form>');
+                $.findOne('#other').addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    window.submittedForm = event.target.id;
+                });
+                const auth = $.findOne('#auth');
+                UI.AuthCodeInput.init(auth, { autoSubmit: true }).setValue('98765');
+                auth.setAttribute('form', 'other');
+            });
+
+            await page.getByLabel('Character 6').press('4');
+            expect(await page.evaluate(() => window.submittedForm)).toBe('other');
+            expect(await page.evaluate(() => window.authCodeInputEvents.submits)).toBe(0);
+            const inputs = page.locator('.d-flex input');
+            expect(await inputs.evaluateAll((nodes) => nodes.every((node) => node.form.id === 'other'))).toBe(true);
+            await page.locator('#other').evaluate((form) => form.reset());
+            await expect(inputs.first()).toHaveValue('1');
+            await expect(page.locator('#auth')).toHaveValue('123456');
+        });
+
         for (const placement of ['inside the owner', 'outside a form', 'inside another form']) {
             test(`validates, submits and resets with the owner when ${placement}`, async ({ page }) => {
                 await page.evaluate((placement) => {

@@ -14,7 +14,8 @@ function getValidCharacters(value, regExp) {
 
 // src/auth-code-input.js
 var window = $.getWindow();
-var ariaAttributes = [
+var mirroredAttributes = [
+	"form",
 	"aria-describedby",
 	"aria-errormessage",
 	"aria-invalid",
@@ -48,16 +49,12 @@ var AuthCodeInput = class extends BaseComponent {
 		autoSubmit: false,
 		getAriaLabel: (i) => `Character ${i}`
 	};
-	#ariaHidden;
 	#container = null;
-	#form = null;
-	#hidden;
 	#inputs = null;
 	#length;
 	#observer = null;
 	#regExp = null;
 	#segments = null;
-	#tabIndex;
 	/**
 	* Creates an AuthCodeInput.
 	* @param {HTMLInputElement} node The input node.
@@ -68,10 +65,6 @@ var AuthCodeInput = class extends BaseComponent {
 		if (!$._isElement(node) || !$.is(node, "input")) throw new TypeError("AuthCodeInput must be created on an input element.");
 		super(node, options);
 		try {
-			this.#form = $.getProperty(this.node, "form");
-			this.#hidden = $.hasClass(this.node, this.constructor.classes.hide);
-			this.#ariaHidden = $.getAttribute(this.node, "aria-hidden");
-			this.#tabIndex = $.getAttribute(this.node, "tabindex");
 			this.#segments = $._wrap(this.options.length).map((length) => Number.parseInt(length, 10));
 			this.#length = this.#segments.reduce((total, length) => total + length, 0);
 			const maxLength = Number.parseInt($.getAttribute(this.node, "maxlength"), 10);
@@ -109,14 +102,7 @@ var AuthCodeInput = class extends BaseComponent {
 		if (!this.node) return;
 		this.#observer?.disconnect();
 		$.remove(this.#container);
-		if (this.#hidden) $.addClass(this.node, this.constructor.classes.hide);
-		else $.removeClass(this.node, this.constructor.classes.hide);
-		if (this.#ariaHidden === null) $.removeAttribute(this.node, "aria-hidden");
-		else $.setAttribute(this.node, { "aria-hidden": this.#ariaHidden });
-		if (this.#tabIndex === null) $.removeAttribute(this.node, "tabindex");
-		else $.setAttribute(this.node, { tabindex: this.#tabIndex });
 		this.#container = null;
-		this.#form = null;
 		this.#inputs = null;
 		this.#observer = null;
 		this.#regExp = null;
@@ -165,7 +151,7 @@ var AuthCodeInput = class extends BaseComponent {
 	* Attaches events for the AuthCodeInput.
 	*/
 	#events() {
-		if (this.#form) this.listen(this.#form, "reset.ui.authcodeinput", (event) => {
+		this.listenFormReset((event) => {
 			this.afterFormReset(event, () => this.#refresh());
 		});
 		this.listen(this.node, "focus.ui.authcodeinput", () => this.#focusInput());
@@ -182,7 +168,7 @@ var AuthCodeInput = class extends BaseComponent {
 				"disabled",
 				"required",
 				"readonly",
-				...ariaAttributes
+				...mirroredAttributes
 			]
 		});
 		for (const fieldset of $.parents(this.node, "fieldset")) this.#observer.observe(fieldset, {
@@ -275,7 +261,7 @@ var AuthCodeInput = class extends BaseComponent {
 			required: $.getProperty(this.node, "required"),
 			readOnly: $.getProperty(this.node, "readOnly")
 		});
-		for (const attribute of ariaAttributes) {
+		for (const attribute of mirroredAttributes) {
 			const value = $.getAttribute(this.node, attribute);
 			if (value === null) $.removeAttribute(this.#inputs, attribute);
 			else $.setAttribute(this.#inputs, { [attribute]: value });
@@ -290,7 +276,6 @@ var AuthCodeInput = class extends BaseComponent {
 		if (direction) containerOptions.attributes = { dir: direction };
 		this.#container = $.create("div", containerOptions);
 		this.#inputs = [];
-		const form = $.getAttribute(this.node, "form");
 		const inputMode = $.getAttribute(this.node, "inputmode") || (this.options.regExp === "[0-9]" ? "numeric" : "text");
 		let inputIndex = 0;
 		for (const [segmentIndex, length] of this.#segments.entries()) {
@@ -308,7 +293,6 @@ var AuthCodeInput = class extends BaseComponent {
 					"autocomplete": inputIndex ? "off" : "one-time-code",
 					"aria-label": this.options.getAriaLabel(++inputIndex)
 				};
-				if (form !== null) attributes.form = form;
 				const formInput = $.create("div", { class: this.constructor.classes.inputContainer });
 				const input = $.create("input", {
 					class: [`input-${this.options.style}`, this.constructor.classes.input],
@@ -319,11 +303,7 @@ var AuthCodeInput = class extends BaseComponent {
 				$.append(this.#container, formInput);
 			}
 		}
-		$.addClass(this.node, this.constructor.classes.hide);
-		$.setAttribute(this.node, {
-			"tabindex": -1,
-			"aria-hidden": true
-		});
+		this.hideNativeControl(this.constructor.classes.hide);
 		$.before(this.node, this.#container);
 	}
 	/**
@@ -340,7 +320,8 @@ var AuthCodeInput = class extends BaseComponent {
 		if (!notify) return;
 		$.triggerEvent(this.node, "change.ui.authcodeinput", { data: { skipUpdate: true } });
 		if (!this.node) return;
-		if (this.#form && this.options.autoSubmit && newValue.length === this.#length && newValue === this.getValue()) this.#form.requestSubmit();
+		const form = $.getProperty(this.node, "form");
+		if (form && this.options.autoSubmit && newValue.length === this.#length && newValue === this.getValue()) $._callDomMethod(form, "requestSubmit");
 	}
 };
 

@@ -45,7 +45,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 
 // src/auth-code-input.js
 	var window = _fr0st_query.default.getWindow();
-	var ariaAttributes = [
+	var mirroredAttributes = [
+		"form",
 		"aria-describedby",
 		"aria-errormessage",
 		"aria-invalid",
@@ -79,16 +80,12 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			autoSubmit: false,
 			getAriaLabel: (i) => `Character ${i}`
 		};
-		#ariaHidden;
 		#container = null;
-		#form = null;
-		#hidden;
 		#inputs = null;
 		#length;
 		#observer = null;
 		#regExp = null;
 		#segments = null;
-		#tabIndex;
 		/**
 		* Creates an AuthCodeInput.
 		* @param {HTMLInputElement} node The input node.
@@ -99,10 +96,6 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			if (!_fr0st_query.default._isElement(node) || !_fr0st_query.default.is(node, "input")) throw new TypeError("AuthCodeInput must be created on an input element.");
 			super(node, options);
 			try {
-				this.#form = _fr0st_query.default.getProperty(this.node, "form");
-				this.#hidden = _fr0st_query.default.hasClass(this.node, this.constructor.classes.hide);
-				this.#ariaHidden = _fr0st_query.default.getAttribute(this.node, "aria-hidden");
-				this.#tabIndex = _fr0st_query.default.getAttribute(this.node, "tabindex");
 				this.#segments = _fr0st_query.default._wrap(this.options.length).map((length) => Number.parseInt(length, 10));
 				this.#length = this.#segments.reduce((total, length) => total + length, 0);
 				const maxLength = Number.parseInt(_fr0st_query.default.getAttribute(this.node, "maxlength"), 10);
@@ -140,14 +133,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			if (!this.node) return;
 			this.#observer?.disconnect();
 			_fr0st_query.default.remove(this.#container);
-			if (this.#hidden) _fr0st_query.default.addClass(this.node, this.constructor.classes.hide);
-			else _fr0st_query.default.removeClass(this.node, this.constructor.classes.hide);
-			if (this.#ariaHidden === null) _fr0st_query.default.removeAttribute(this.node, "aria-hidden");
-			else _fr0st_query.default.setAttribute(this.node, { "aria-hidden": this.#ariaHidden });
-			if (this.#tabIndex === null) _fr0st_query.default.removeAttribute(this.node, "tabindex");
-			else _fr0st_query.default.setAttribute(this.node, { tabindex: this.#tabIndex });
 			this.#container = null;
-			this.#form = null;
 			this.#inputs = null;
 			this.#observer = null;
 			this.#regExp = null;
@@ -196,7 +182,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* Attaches events for the AuthCodeInput.
 		*/
 		#events() {
-			if (this.#form) this.listen(this.#form, "reset.ui.authcodeinput", (event) => {
+			this.listenFormReset((event) => {
 				this.afterFormReset(event, () => this.#refresh());
 			});
 			this.listen(this.node, "focus.ui.authcodeinput", () => this.#focusInput());
@@ -213,7 +199,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 					"disabled",
 					"required",
 					"readonly",
-					...ariaAttributes
+					...mirroredAttributes
 				]
 			});
 			for (const fieldset of _fr0st_query.default.parents(this.node, "fieldset")) this.#observer.observe(fieldset, {
@@ -306,7 +292,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				required: _fr0st_query.default.getProperty(this.node, "required"),
 				readOnly: _fr0st_query.default.getProperty(this.node, "readOnly")
 			});
-			for (const attribute of ariaAttributes) {
+			for (const attribute of mirroredAttributes) {
 				const value = _fr0st_query.default.getAttribute(this.node, attribute);
 				if (value === null) _fr0st_query.default.removeAttribute(this.#inputs, attribute);
 				else _fr0st_query.default.setAttribute(this.#inputs, { [attribute]: value });
@@ -321,7 +307,6 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			if (direction) containerOptions.attributes = { dir: direction };
 			this.#container = _fr0st_query.default.create("div", containerOptions);
 			this.#inputs = [];
-			const form = _fr0st_query.default.getAttribute(this.node, "form");
 			const inputMode = _fr0st_query.default.getAttribute(this.node, "inputmode") || (this.options.regExp === "[0-9]" ? "numeric" : "text");
 			let inputIndex = 0;
 			for (const [segmentIndex, length] of this.#segments.entries()) {
@@ -339,7 +324,6 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 						"autocomplete": inputIndex ? "off" : "one-time-code",
 						"aria-label": this.options.getAriaLabel(++inputIndex)
 					};
-					if (form !== null) attributes.form = form;
 					const formInput = _fr0st_query.default.create("div", { class: this.constructor.classes.inputContainer });
 					const input = _fr0st_query.default.create("input", {
 						class: [`input-${this.options.style}`, this.constructor.classes.input],
@@ -350,11 +334,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 					_fr0st_query.default.append(this.#container, formInput);
 				}
 			}
-			_fr0st_query.default.addClass(this.node, this.constructor.classes.hide);
-			_fr0st_query.default.setAttribute(this.node, {
-				"tabindex": -1,
-				"aria-hidden": true
-			});
+			this.hideNativeControl(this.constructor.classes.hide);
 			_fr0st_query.default.before(this.node, this.#container);
 		}
 		/**
@@ -371,7 +351,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			if (!notify) return;
 			_fr0st_query.default.triggerEvent(this.node, "change.ui.authcodeinput", { data: { skipUpdate: true } });
 			if (!this.node) return;
-			if (this.#form && this.options.autoSubmit && newValue.length === this.#length && newValue === this.getValue()) this.#form.requestSubmit();
+			const form = _fr0st_query.default.getProperty(this.node, "form");
+			if (form && this.options.autoSubmit && newValue.length === this.#length && newValue === this.getValue()) _fr0st_query.default._callDomMethod(form, "requestSubmit");
 		}
 	};
 
