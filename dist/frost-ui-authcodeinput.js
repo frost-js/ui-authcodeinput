@@ -197,9 +197,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		*/
 		#events() {
 			if (this.#form) this.listen(this.#form, "reset.ui.authcodeinput", (event) => {
-				window.setTimeout(() => {
-					if (this.node && !event.defaultPrevented) this.#refresh();
-				}, 0);
+				this.afterFormReset(event, () => this.#refresh());
 			});
 			this.listen(this.node, "focus.ui.authcodeinput", () => this.#focusInput());
 			this.listen(this.node, "input.ui.authcodeinput change.ui.authcodeinput", (event) => {

@@ -220,11 +220,7 @@ export default class AuthCodeInput extends BaseComponent {
     #events() {
         if (this.#form) {
             this.listen(this.#form, 'reset.ui.authcodeinput', (event) => {
-                window.setTimeout(() => {
-                    if (this.node && !event.defaultPrevented) {
-                        this.#refresh();
-                    }
-                }, 0);
+                this.afterFormReset(event, () => this.#refresh());
             });
         }
 
