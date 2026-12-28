@@ -17,7 +17,7 @@ Segmented authentication-code input for Frost UI with filtering, keyboard naviga
 - Arrow-key navigation, backspace synchronization, focus redirection, and managed tab order
 - Native Ctrl/Cmd shortcuts and read-only input support
 - Silent programmatic updates and form-reset synchronization
-- Outline and filled Frost UI v4 input styles
+- Outline and filled Frost UI input styles
 - System-aware light and dark themes with RTL behavior
 - Native `AuthCodeInput` class and `authcodeinput` fQuery plugin
 - Existing-instance reuse with frozen resolved options
@@ -188,6 +188,7 @@ Data attributes configure options; they do not initialize AuthCodeInput by thems
 
 | Method | Returns | Description |
 | --- | --- | --- |
+| `AuthCodeInput.getInstance(node)` | `AuthCodeInput \| null` | Look up the existing instance without creating one. |
 | `AuthCodeInput.init(node, options?)` | `AuthCodeInput` | Return the existing instance for an element or create one. |
 | `clear()` | `void` | Clear the original and generated inputs. |
 | `disable()` | `void` | Disable the original and generated inputs. |
@@ -262,7 +263,7 @@ $('#verification-code').authcodeinput('enable');
 $('#verification-code').authcodeinput('dispose');
 ```
 
-Pass an options object to initialize every matched element, or pass a public method name followed by its arguments. The first component or method result is returned.
+Pass options to initialize each matched element or a method name followed by its arguments. The call returns the first instance or method result and does not support chaining. Calling `dispose` skips elements without an instance. Other methods initialize missing instances automatically.
 
 ## Accessibility
 
@@ -332,23 +333,9 @@ In RTL layouts, the visual order reverses and Arrow Left/Arrow Right continue to
 
 ## Development
 
-Install dependencies with `npm ci`, then install Playwright browsers with `npx playwright install --with-deps`.
+From a source checkout, run `npm ci` and `npm run build`, then open [the demo](./demo/index.html) in your browser. The demo loads its dependencies from jsDelivr.
 
-```bash
-npm test
-npm run lint
-npm run build
-```
-
-`npm test` rebuilds the bundles, then runs the Playwright suite in Chromium, Firefox, and WebKit. `npm run test:browser` runs the suite against the existing bundles, so rebuild after changing source files.
-
-After building, `npm run test:coverage` runs Chromium tests and writes coverage reports to `coverage/`.
-
-The test server uses port `3005` by default. Set `PORT` to use a different port.
-
-`npm run test:headed` and `npm run test:ui` also use the existing bundles and open headed browsers or the Playwright UI.
-
-After building, open [`demo/index.html`](./demo/index.html) in your browser. The demo uses the local build and loads its dependencies from jsDelivr.
+See [Contributing](./CONTRIBUTING.md) for linting and test instructions.
 
 ## License
 
